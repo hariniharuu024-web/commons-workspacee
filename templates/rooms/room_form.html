@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Book a room - Commons Workspace{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head"><h1>Book a conference room</h1></div>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="form-actions">
+        <button type="submit" class="btn">Confirm booking</button>
+        <a class="btn btn-outline" href="{% url 'rooms:list' %}">Back to rooms</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

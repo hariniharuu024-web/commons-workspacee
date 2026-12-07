@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.pk }} - Commons Workspace{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head">
+    <h1>Ticket #{{ ticket.pk }}</h1>
+    <span class="badge badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+  </div>
+  <div class="card">
+    <h2>{{ ticket.subject }}</h2>
+    <dl class="details">
+      <dt>Category</dt><dd>{{ ticket.get_category_display }}</dd>
+      <dt>Priority</dt><dd>{{ ticket.get_priority_display }}</dd>
+      <dt>Raised</dt><dd>{{ ticket.created_at|date:"d M Y, H:i" }}</dd>
+      <dt>Last updated</dt><dd>{{ ticket.updated_at|date:"d M Y, H:i" }}</dd>
+    </dl>
+    <h3>Description</h3>
+    <p>{{ ticket.description|linebreaksbr }}</p>
+    <h3>Response from IT team</h3>
+    {% if ticket.staff_response %}
+      <p>{{ ticket.staff_response|linebreaksbr }}</p>
+    {% else %}
+      <p class="muted">No response yet. The IT team will update this ticket shortly.</p>
+    {% endif %}
+  </div>
+  <a class="btn btn-outline" href="{% url 'itsupport:tickets' %}">Back to tickets</a>
+</div>
+{% endblock %}

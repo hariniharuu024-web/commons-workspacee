@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My tickets - Commons Workspace{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My support tickets</h1>
+  <a class="btn" href="{% url 'itsupport:ticket_create' %}">Raise a ticket</a>
+</div>
+<section class="card">
+  {% if tickets %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>No.</th><th>Subject</th><th>Category</th><th>Priority</th><th>Raised</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for t in tickets %}
+      <tr>
+        <td>#{{ t.pk }}</td>
+        <td><a href="{% url 'itsupport:ticket_detail' t.pk %}">{{ t.subject }}</a></td>
+        <td>{{ t.get_category_display }}</td>
+        <td>{{ t.get_priority_display }}</td>
+        <td>{{ t.created_at|date:"d M Y, H:i" }}</td>
+        <td><span class="badge badge-{{ t.status }}">{{ t.get_status_display }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">You have not raised any tickets.</p>
+  {% endif %}
+</section>
+{% endblock %}

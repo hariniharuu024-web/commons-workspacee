@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Conference Rooms - Commons Workspace{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Conference rooms</h1>
+    <p class="muted">Meeting rooms charged by the hour. The schedule below is for {{ day|date:"l, d M Y" }}.</p>
+  </div>
+  <div>
+    <a class="btn" href="{% url 'rooms:book' %}?date={{ day|date:'Y-m-d' }}">Book a room</a>
+    <a class="btn btn-outline" href="{% url 'rooms:my_bookings' %}">My bookings</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <label for="date">Choose a date</label>
+  <input type="date" id="date" name="date" value="{{ day|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}">
+  <button type="submit" class="btn btn-small">Show schedule</button>
+</form>
+
+<div class="grid two">
+  {% for room in rooms %}
+  {% if room.image %}
+    <img src="{{ room.image.url }}"
+         alt="{{ room.name }}"
+         style="width:100%; height:200px; object-fit:cover; border-radius:12px;">
+{% endif %}
+  <article class="card">
+    <div class="card-title-row">
+      <h2>{{ room.name }}</h2>
+      <span class="muted">Seats {{ room.capacity }}</span>
+    </div>
+    <p class="price">Rs. {{ room.hourly_rate|floatformat:0 }} <span class="muted">per hour</span></p>
+    {% if room.amenity_list %}
+    <ul class="tag-list">{% for a in room.amenity_list %}<li>{{ a }}</li>{% endfor %}</ul>
+    {% endif %}
+    <h3>Booked slots</h3>
+    {% if room.slots %}
+      <ul class="plain-list">
+        {% for s in room.slots %}
+          <li><span>{{ s.start_time|time:"H:i" }} to {{ s.end_time|time:"H:i" }}</span><span class="muted">Reserved</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Free for the whole day.</p>
+    {% endif %}
+    <a class="btn btn-outline btn-block" href="{% url 'rooms:book' %}?room={{ room.id }}&date={{ day|date:'Y-m-d' }}">Book this room</a>
+  </article>
+  {% empty %}
+  <p class="muted">No conference rooms are available at the moment.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}IT and Fiber - Commons Workspace{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>IT and fiber internet</h1>
+    <p class="muted">Choose an internet plan for your workspace, or raise a request with the IT team.</p>
+  </div>
+  <div>
+    <a class="btn" href="{% url 'itsupport:ticket_create' %}">Raise a ticket</a>
+    <a class="btn btn-outline" href="{% url 'itsupport:tickets' %}">My tickets</a>
+  </div>
+</div>
+
+{% if current %}
+<div class="card notice">
+  <div>
+    <strong>Current plan: {{ current.plan.name }}</strong>
+    <div class="muted">{{ current.plan.speed_mbps }} Mbps, active since {{ current.start_date|date:"d M Y" }}</div>
+  </div>
+  <form method="post" action="{% url 'itsupport:unsubscribe' %}">{% csrf_token %}<button type="submit" class="btn btn-small btn-danger">Cancel plan</button></form>
+</div>
+{% endif %}
+
+<div class="grid four">
+  {% for plan in plans %}
+  <article class="card {% if current and current.plan_id == plan.id %}card-selected{% endif %}">
+    <h2>{{ plan.name }}</h2>
+    <p class="speed">{{ plan.speed_mbps }} <span class="muted">Mbps</span></p>
+    <p class="price">Rs. {{ plan.monthly_price|floatformat:0 }} <span class="muted">per month</span></p>
+    <p class="muted">{{ plan.description }}</p>
+    {% if current and current.plan_id == plan.id %}
+      <button class="btn btn-block" disabled>Current plan</button>
+    {% else %}
+      <form method="post" action="{% url 'itsupport:subscribe' plan.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline btn-block">{% if current %}Switch to this plan{% else %}Subscribe{% endif %}</button></form>
+    {% endif %}
+  </article>
+  {% empty %}
+  <p class="muted">No plans are available at the moment.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Private Cabins - Commons Workspace{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Private cabins</h1>
+    <p class="muted">Lockable, air conditioned cabins rented on a monthly basis.</p>
+  </div>
+  <div>
+    <a class="btn" href="{% url 'cabins:book' %}">Book a cabin</a>
+    <a class="btn btn-outline" href="{% url 'cabins:my_bookings' %}">My bookings</a>
+  </div>
+</div>
+
+<div class="grid three">
+  {% for cabin in cabins %}
+  {% if cabin.image %}
+    <img src="{{ cabin.image.url }}"
+         alt="{{ cabin.name }}"
+         style="width:100%; height:200px; object-fit:cover; border-radius:12px;">
+{% endif %}
+  <article class="card">
+    <div class="card-title-row">
+      <h2>{{ cabin.name }}</h2>
+      {% if cabin.occupied %}<span class="badge badge-cancelled">Occupied today</span>{% else %}<span class="badge badge-active">Vacant today</span>{% endif %}
+    </div>
+    <p class="muted">Floor {{ cabin.floor }} &middot; Seats {{ cabin.capacity }}</p>
+    <p class="price">Rs. {{ cabin.monthly_rent|floatformat:0 }} <span class="muted">per month</span></p>
+    {% if cabin.amenity_list %}
+    <ul class="tag-list">
+      {% for a in cabin.amenity_list %}<li>{{ a }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    <a class="btn btn-outline btn-block" href="{% url 'cabins:book' %}?cabin={{ cabin.id }}">Book this cabin</a>
+  </article>
+  {% empty %}
+  <p class="muted">No cabins are available at the moment.</p>
+  {% endfor %}
+</div>
+{% endblock %}

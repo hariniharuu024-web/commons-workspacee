@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My bookings - Commons Workspace{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My cabin and desk bookings</h1></div>
+
+<section class="card">
+  <h2>Cabin bookings</h2>
+  {% if cabin_bookings %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Cabin</th><th>From</th><th>To</th><th>Estimated cost</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for b in cabin_bookings %}
+      <tr>
+        <td>{{ b.cabin.name }}</td>
+        <td>{{ b.start_date|date:"d M Y" }}</td>
+        <td>{{ b.end_date|date:"d M Y" }}</td>
+        <td>Rs. {{ b.estimated_cost|floatformat:0 }}</td>
+        <td><span class="badge badge-{{ b.status }}">{{ b.get_status_display }}</span></td>
+        <td>
+          {% if b.status == "active" and b.end_date >= today %}
+          <form method="post" action="{% url 'cabins:cancel_cabin' b.pk %}">{% csrf_token %}<button class="btn btn-small btn-danger" type="submit">Cancel</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">You have not booked a cabin yet. <a href="{% url 'cabins:list' %}">Browse cabins</a></p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Desk reservations</h2>
+  {% if desk_bookings %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Desk</th><th>Zone</th><th>Date</th><th>Rate</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for b in desk_bookings %}
+      <tr>
+        <td>{{ b.desk.code }}</td>
+        <td>{{ b.desk.get_zone_display }}</td>
+        <td>{{ b.date|date:"D, d M Y" }}</td>
+        <td>Rs. {{ b.desk.daily_rate|floatformat:0 }}</td>
+        <td><span class="badge badge-{{ b.status }}">{{ b.get_status_display }}</span></td>
+        <td>
+          {% if b.status == "active" and b.date >= today %}
+          <form method="post" action="{% url 'cabins:cancel_desk' b.pk %}">{% csrf_token %}<button class="btn btn-small btn-danger" type="submit">Cancel</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">You have not reserved a desk yet. <a href="{% url 'cabins:desks' %}">Reserve a desk</a></p>
+  {% endif %}
+</section>
+{% endblock %}

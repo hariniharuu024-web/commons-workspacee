@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My profile - Commons Workspace{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My profile</h1>
+</div>
+<div class="grid two">
+  <div class="card">
+    <h2>Account details</h2>
+    <dl class="details">
+      <dt>Name</dt><dd>{{ user.get_full_name|default:"Not provided" }}</dd>
+      <dt>Username</dt><dd>{{ user.username }}</dd>
+      <dt>Email</dt><dd>{{ user.email|default:"Not provided" }}</dd>
+      <dt>Member since</dt><dd>{{ profile.joined_on|date:"d M Y" }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Edit details</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button type="submit" class="btn">Save changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Raise a ticket - Commons Workspace{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head"><h1>Raise a support ticket</h1></div>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="form-actions">
+        <button type="submit" class="btn">Submit ticket</button>
+        <a class="btn btn-outline" href="{% url 'itsupport:tickets' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Cafeteria - Commons Workspace{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Cafeteria</h1>
+    <p class="muted">Choose quantities and we will bring your order to your desk, cabin or room.</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'cafeteria:orders' %}">My orders</a>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  {% for label, items in grouped %}
+  <section class="card">
+    <h2>{{ label }}</h2>
+    <div class="menu-list">
+      {% for item in items %}
+      <div class="menu-row">
+        <div>
+          <strong>{{ item.name }}</strong>
+          {% if item.description %}<div class="muted small">{{ item.description }}</div>{% endif %}
+        </div>
+        <div class="menu-price">Rs. {{ item.price|floatformat:0 }}</div>
+        <input type="number" name="qty_{{ item.id }}" value="0" min="0" max="20" aria-label="Quantity for {{ item.name }}">
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% empty %}
+  <p class="muted">The menu is not available right now.</p>
+  {% endfor %}
+
+  {% if grouped %}
+  <section class="card">
+    <h2>Delivery details</h2>
+    <div class="field">
+      <label for="delivery_location">Deliver to</label>
+      <input type="text" id="delivery_location" name="delivery_location" maxlength="80" placeholder="For example: Desk D-05 or Cabin A2" required>
+    </div>
+    <div class="field">
+      <label for="notes">Notes (optional)</label>
+      <input type="text" id="notes" name="notes" maxlength="160" placeholder="Less sugar, no onion, and so on">
+    </div>
+    <button type="submit" class="btn">Place order</button>
+  </section>
+  {% endif %}
+</form>
+{% endblock %}

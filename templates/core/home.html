@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block content %}
+{% if user.is_authenticated %}
+
+<div class="page-head">
+  <div>
+    <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+    <p class="muted">A summary of your bookings, requests and orders.</p>
+  </div>
+</div>
+
+<div class="quick-links">
+  <a class="btn" href="{% url 'cabins:desks' %}">Reserve a desk</a>
+  <a class="btn btn-outline" href="{% url 'cabins:book' %}">Book a cabin</a>
+  <a class="btn btn-outline" href="{% url 'rooms:book' %}">Book a meeting room</a>
+  <a class="btn btn-outline" href="{% url 'itsupport:ticket_create' %}">Raise an IT ticket</a>
+  <a class="btn btn-outline" href="{% url 'cafeteria:menu' %}">Order food</a>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Upcoming desk reservations</h2>
+    {% if desk_bookings %}
+      <ul class="plain-list">
+        {% for b in desk_bookings %}
+          <li><span>Desk {{ b.desk.code }} ({{ b.desk.get_zone_display }})</span><span class="muted">{{ b.date|date:"D, d M Y" }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No upcoming desk reservations.</p>
+    {% endif %}
+    <a class="more" href="{% url 'cabins:my_bookings' %}">View all bookings</a>
+  </section>
+
+  <section class="card">
+    <h2>Cabin bookings</h2>
+    {% if cabin_bookings %}
+      <ul class="plain-list">
+        {% for b in cabin_bookings %}
+          <li><span>{{ b.cabin.name }}</span><span class="muted">{{ b.start_date|date:"d M" }} to {{ b.end_date|date:"d M Y" }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">You have no active cabin bookings.</p>
+    {% endif %}
+    <a class="more" href="{% url 'cabins:list' %}">Browse cabins</a>
+  </section>
+
+  <section class="card">
+    <h2>Upcoming meeting rooms</h2>
+    {% if room_bookings %}
+      <ul class="plain-list">
+        {% for b in room_bookings %}
+          <li><span>{{ b.room.name }}</span><span class="muted">{{ b.date|date:"d M" }}, {{ b.start_time|time:"H:i" }} to {{ b.end_time|time:"H:i" }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No meeting rooms booked.</p>
+    {% endif %}
+    <a class="more" href="{% url 'rooms:my_bookings' %}">View room bookings</a>
+  </section>
+
+  <section class="card">
+    <h2>Internet and IT support</h2>
+    <p>
+      {% if current_plan %}
+        Current plan: <strong>{{ current_plan.plan.name }}</strong> ({{ current_plan.plan.speed_mbps }} Mbps)
+      {% else %}
+        <span class="muted">You are not subscribed to an internet plan.</span>
+      {% endif %}
+    </p>
+    {% if open_tickets %}
+      <ul class="plain-list">
+        {% for t in open_tickets %}
+          <li><a href="{% url 'itsupport:ticket_detail' t.pk %}">#{{ t.pk }} {{ t.subject }}</a><span class="badge badge-{{ t.status }}">{{ t.get_status_display }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No open support tickets.</p>
+    {% endif %}
+    <a class="more" href="{% url 'itsupport:tickets' %}">View all tickets</a>
+  </section>
+
+  <section class="card span-2">
+    <h2>Recent cafeteria orders</h2>
+    {% if recent_orders %}
+      <table class="table">
+        <thead><tr><th>Order</th><th>Placed</th><th>Deliver to</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for o in recent_orders %}
+          <tr>
+            <td>#{{ o.pk }}</td>
+            <td>{{ o.created_at|date:"d M, H:i" }}</td>
+            <td>{{ o.delivery_location }}</td>
+            <td>Rs. {{ o.total|floatformat:2 }}</td>
+            <td><span class="badge badge-{{ o.status }}">{{ o.get_status_display }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">You have not placed any orders yet.</p>
+    {% endif %}
+    <a class="more" href="{% url 'cafeteria:orders' %}">View all orders</a>
+  </section>
+</div>
+
+{% else %}
+
+<section class="hero">
+  <h1>Flexible workspace for teams and individuals</h1>
+  <p>Reserve hot-desks and private cabins, book meeting rooms, get dependable internet and order from the in-house cafeteria, all from one place.</p>
+  <div class="hero-actions">
+    <a class="btn" href="{% url 'register' %}">Create an account</a>
+    <a class="btn btn-outline" href="{% url 'login' %}">Sign in</a>
+  </div>
+</section>
+
+<div class="grid four">
+  <div class="card stat"><div class="stat-number">{{ cabin_count }}</div><div class="muted">Private cabins</div></div>
+  <div class="card stat"><div class="stat-number">{{ desk_count }}</div><div class="muted">Hot-desks</div></div>
+  <div class="card stat"><div class="stat-number">{{ room_count }}</div><div class="muted">Conference rooms</div></div>
+  <div class="card stat"><div class="stat-number">{{ plan_count }}</div><div class="muted">Fiber internet plans</div></div>
+</div>
+
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Book a cabin - Commons Workspace{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head"><h1>Book a cabin</h1></div>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="form-actions">
+        <button type="submit" class="btn">Confirm booking</button>
+        <a class="btn btn-outline" href="{% url 'cabins:list' %}">Back to cabins</a>
+      </div>
+    </form>
+  </div>
+  <p class="muted small">Cabins are billed monthly. A period of up to 30 days is charged as one month.</p>
+</div>
+{% endblock %}
