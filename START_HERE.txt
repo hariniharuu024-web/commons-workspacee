@@ -1,0 +1,49 @@
+START HERE – COMMONS WORKSPACE (DJANGO + NEON POSTGRESQL)
+
+You do NOT need to install PostgreSQL on your laptop. The database runs online using Neon.
+
+STEP 1 – Create your free cloud database
+1. Open https://neon.tech/ in Chrome and create/sign in to your account.
+2. Create a project. Give it a name such as commons-workspace.
+3. Open the project dashboard and click Connect.
+4. Copy the PostgreSQL connection string. Keep it private; it contains your database password.
+
+STEP 2 – Open the project
+1. Extract this ZIP file.
+2. Open the extracted coworking_project folder in VS Code (the folder containing manage.py).
+3. Open Terminal → New Terminal.
+
+STEP 3 – Set up Python
+Run these commands one at a time in the VS Code PowerShell terminal:
+   python -m venv venv
+   .\venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+
+If activation is blocked, run this command and then activate again:
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   .\venv\Scripts\Activate.ps1
+
+STEP 4 – Add your Neon connection string
+1. In VS Code Explorer, make a copy of .env.example and name the copy .env (exactly .env).
+2. Open .env. Replace the example value after DATABASE_URL= with the complete connection string copied from Neon.
+3. Save .env. Do NOT send this connection string to anyone or upload .env.
+
+STEP 5 – Create database tables and sample content
+Run these commands one by one:
+   python manage.py makemigrations
+   python manage.py migrate
+   python manage.py seed_data
+   python manage.py createsuperuser
+
+STEP 6 – Start the website
+   python manage.py runserver
+
+Open the website: http://127.0.0.1:8000/
+Admin page: http://127.0.0.1:8000/admin/
+Stop the server with Ctrl+C.
+
+IMPORTANT
+- Internet is required because Neon is an online database.
+- Do not share your Neon connection string or .env file.
+- If Neon shows a connection string with a different database name or parameters, use the complete string exactly as provided.
+- This project creates a fresh database. It does not copy old SQLite records.

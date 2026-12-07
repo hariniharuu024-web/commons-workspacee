@@ -1,0 +1,11 @@
+NEON DATABASE CONNECTION FILE
+
+This file contains your private Neon PostgreSQL connection setting.
+
+1. In VS Code Explorer, open the inner folder named coworking_project.
+2. Find manage.py in that folder.
+3. Extract this ZIP directly into that same coworking_project folder.
+4. Confirm that .env is beside manage.py (not inside another folder).
+5. Do not share .env or this ZIP with anyone.
+
+Your Neon cloud database has already been created and tested.
